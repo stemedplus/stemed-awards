@@ -17,9 +17,18 @@
   header .wrap { padding-top: 26px; padding-bottom: 20px; }
   h1 { font-size: 1.7rem; margin: 0 0 6px; letter-spacing: -0.01em; }
   header p { margin: 0; color: var(--muted); max-width: 72ch; }
-  .links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .btn { display: inline-block; padding: 8px 14px; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
-  .btn.secondary { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
+  .roles { margin-top: 16px; }
+  .roles .lbl { display: block; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .roles .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .role { font: inherit; font-weight: 600; font-size: .9rem; padding: 6px 14px; min-height: 40px; border-radius: 999px; border: 1px solid var(--accent); background: var(--card); color: var(--accent); cursor: pointer; }
+  .role[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .role:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .links .act { display: inline-flex; align-items: center; min-height: 36px; padding: 5px 12px; border-radius: 6px; background: #fff; border: 1.5px solid var(--sp-rust, #993319); color: var(--sp-rust, #993319); font-size: .88rem; font-weight: 600; text-decoration: none; }
+  .links .act:hover { background: #f8ece8; text-decoration: none; }
+  .links .act.solid { background: var(--sp-rust, #993319); color: #fff; }
+  .links .act.solid:hover { background: var(--sp-rust, #993319); filter: brightness(1.12); }
+  .links .act:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   a { color: var(--accent); }
   .soon { background: var(--soft); border-bottom: 1px solid var(--softline); }
   .soon .wrap { padding-top: 18px; padding-bottom: 18px; }
@@ -81,11 +90,20 @@
   <div class="wrap">
     <div class="sp-board-title" style="display:flex;align-items:center;gap:16px"><img class="sp-board-icon" src="https://stemedplus.github.io/stemed-start-here/home/awards.png" alt="" width="56" height="56" style="width:56px;height:56px;flex:none;border-radius:12px"><h1 id="title">STEMEd+ Awards</h1></div>
     <p id="tagline"></p>
+    <div class="roles" role="group" aria-labelledby="roles-l">
+      <span class="lbl" id="roles-l">Show awards for</span>
+      <div class="row">
+        <button type="button" class="role" data-set='{"level":"","recognizes":"","nomination":""}'>Everything</button>
+        <button type="button" class="role" data-set='{"level":"K-12","recognizes":"","nomination":""}'>K-12</button>
+        <button type="button" class="role" data-set='{"level":"Informal and public","recognizes":"","nomination":""}'>Informal and public</button>
+        <button type="button" class="role" data-set='{"level":"","recognizes":"Teaching","nomination":""}'>Teaching</button>
+        <button type="button" class="role" data-set='{"level":"","recognizes":"","nomination":"self"}'>Self-nominations welcome</button>
+      </div>
+    </div>
     <div class="links">
-      <a class="btn" href="#calendar">Nomination calendar</a>
-      <a class="btn secondary" href="#nomination=self" id="selfbtn">Self-nominations welcome</a>
-      <a class="btn secondary" href="feeds/new.xml">New listings (RSS)</a>
-      <a class="btn secondary" id="suggest" href="#add">Suggest an award</a>
+      <a class="act solid" href="#calendar">Nomination calendar</a>
+      <a class="act" href="feeds/new.xml">New listings (RSS)</a>
+      <a class="act" id="suggest" href="#add">Suggest an award</a>
     </div>
   </div>
 </header>
@@ -237,7 +255,14 @@
     return items;   // already in deadline order
   }
 
+  function chips() {
+    Array.prototype.forEach.call(document.querySelectorAll('.role'), function (b) {
+      var set = JSON.parse(b.dataset.set);
+      b.setAttribute('aria-pressed', Object.keys(set).every(function (k) { return el(k).value === set[k]; }) ? 'true' : 'false');
+    });
+  }
   function render() {
+    chips();
     var items = sorted(state.d.items.filter(matches)), list = el('list');
     list.innerHTML = '';
     el('count').textContent = items.length + (items.length === 1 ? ' award' : ' awards');
@@ -289,7 +314,13 @@
     var countries = []; d.items.forEach(function (i) { if (i.country && countries.indexOf(i.country) === -1) countries.push(i.country); });
     fill(el('where'), countries.sort(), countries.map(function (c) { return c + ' (and international awards)'; }));
     readHash();
-    el('selfbtn').addEventListener('click', function (e) { e.preventDefault(); el('nomination').value = 'self'; changed(); el('list').scrollIntoView(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.role'), function (b) {
+      b.addEventListener('click', function () {
+        var set = JSON.parse(b.dataset.set);
+        Object.keys(set).forEach(function (k) { el(k).value = set[k]; });
+        changed();
+      });
+    });
     el('suggest2').href = issueUrl('suggest_award.yml'); ext(el('suggest2'));
     el('update').href = issueUrl('update_award.yml'); ext(el('update'));
     el('repo').href = site.repo_url; ext(el('repo'));
