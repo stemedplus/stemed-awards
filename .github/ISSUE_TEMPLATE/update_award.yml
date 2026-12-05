@@ -3,6 +3,10 @@ description: A deadline, prize, link, or other detail that is wrong or out of da
 title: "Update: "
 labels: ["update award"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Once a maintainer makes the change, it shows on the board within 24 hours (the board updates once a day).
   - type: input
     id: listing
     attributes: {label: "Which listing?", description: "Award name, or the file in awards/ if you know it."}
