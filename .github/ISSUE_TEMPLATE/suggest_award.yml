@@ -8,6 +8,7 @@ body:
       value: |
         Thanks! This list covers national and international awards. Campus and regional awards are not
         listed unless they lead to a national one. A maintainer checks the sponsor's page before listing it.
+        Once a maintainer adds it, it shows on the board within 24 hours (the board updates once a day).
   - type: input
     id: name
     attributes: {label: "Award name", placeholder: "e.g. Excellence in Physics Education Award"}
